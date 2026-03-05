@@ -1,0 +1,12 @@
+node_modules/
+new/
+photos/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.avif
+*.tiff
+*.JPG
+*.JPEG
+*.PNG

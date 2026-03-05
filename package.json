@@ -1,0 +1,35 @@
+{
+  "name": "imgcrush",
+  "version": "1.0.0",
+  "description": "Squoosh-quality image compressor CLI — Bulk resize & compress images to a target file size using Sharp (mozjpeg, libvips)",
+  "main": "compress.js",
+  "bin": {
+    "imgcrush": "./compress.js"
+  },
+  "scripts": {
+    "start": "node compress.js"
+  },
+  "keywords": [
+    "image",
+    "compress",
+    "resize",
+    "optimize",
+    "squoosh",
+    "sharp",
+    "mozjpeg",
+    "bulk",
+    "cli",
+    "jpg",
+    "png",
+    "webp",
+    "avif"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "sharp": "^0.33.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
