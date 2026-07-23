@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('api', {
   openPath: (p) => ipcRenderer.invoke('shell:openPath', p),
   showInFolder: (p) => ipcRenderer.invoke('shell:showInFolder', p),
   getLocale: () => ipcRenderer.invoke('app:getLocale'),
+  platform: process.platform,
 
   on: (channel, fn) => {
     const key = `${channel}:${listeners.size}`;

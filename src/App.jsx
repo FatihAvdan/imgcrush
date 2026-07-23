@@ -20,6 +20,7 @@ export default function App() {
   const setTheme = useStore((s) => s.setTheme);
   const selectAll = useStore((s) => s.selectAll);
   const items = useStore((s) => s.items);
+  const isMac = window.api?.platform === 'darwin';
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -44,7 +45,7 @@ export default function App() {
         display: 'flex',
         alignItems: 'center',
         height: '44px',
-        padding: '0 var(--spacing-lg)',
+        padding: isMac ? '0 var(--spacing-lg) 0 80px' : '0 var(--spacing-lg)',
         borderBottom: '1px solid var(--border)',
         background: 'var(--bg-surface)',
         WebkitAppRegion: 'drag',
