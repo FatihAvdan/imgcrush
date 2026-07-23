@@ -67,3 +67,7 @@ img {
   to { opacity: 1; }
 }
 
+.tooltip-wrap:hover .tooltip-text {
+  display: block !important;
+}
+

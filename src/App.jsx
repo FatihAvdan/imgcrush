@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import useStore from './store';
 import { useI18n } from './i18n';
 import SingleView from './views/SingleView';
@@ -15,6 +16,27 @@ export default function App() {
   const view = useStore((s) => s.view);
   const setView = useStore((s) => s.setView);
   const compareItemId = useStore((s) => s.compareItemId);
+  const theme = useStore((s) => s.theme);
+  const setTheme = useStore((s) => s.setTheme);
+  const selectAll = useStore((s) => s.selectAll);
+  const items = useStore((s) => s.items);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'a') {
+        if (view === 'batch' && items.length > 0 && document.activeElement?.tagName !== 'INPUT') {
+          e.preventDefault();
+          selectAll();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [view, items.length, selectAll]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -69,6 +91,24 @@ export default function App() {
         </nav>
 
         <div style={{ flex: 1 }} />
+
+        <button
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          title={theme === 'dark' ? t('theme.light') : t('theme.dark')}
+          style={{
+            padding: '4px 10px',
+            borderRadius: 'var(--radius-sm)',
+            border: 'none',
+            background: 'transparent',
+            color: 'var(--text-tertiary)',
+            cursor: 'pointer',
+            fontSize: 'var(--font-size-xs)',
+            fontWeight: 500,
+            WebkitAppRegion: 'no-drag',
+          }}
+        >
+          {theme === 'dark' ? '☀' : '☾'}
+        </button>
 
         <button
           onClick={() => setLang(lang === 'en' ? 'tr' : 'en')}

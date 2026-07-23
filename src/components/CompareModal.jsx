@@ -25,8 +25,6 @@ export default function CompareModal() {
   const closeCompare = useStore((s) => s.closeCompare);
   const item = useStore((s) => s.items.find((i) => i.id === compareItemId));
 
-  const [mode, setMode] = useState('side-by-side');
-  const [showOriginal, setShowOriginal] = useState(false);
   const [preview, setPreview] = useState(null);
   const settings = useStore((s) => s.settings);
   const outputDir = useStore((s) => s.outputDir);
@@ -41,6 +39,12 @@ export default function CompareModal() {
       setPreview(r);
     }).catch(() => {});
   }, [item?.id, settings, outputDir]);
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') closeCompare(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [closeCompare]);
 
   if (!item) return null;
 
@@ -87,67 +91,18 @@ export default function CompareModal() {
           )}
         </div>
 
-        <div style={{ display: 'flex', gap: '4px' }}>
-          <Button variant={mode === 'side-by-side' ? 'secondary' : 'ghost'} size="sm" onClick={() => setMode('side-by-side')}>
-            {t('compare.mode.sideBySide')}
-          </Button>
-          <Button variant={mode === 'split' ? 'secondary' : 'ghost'} size="sm" onClick={() => setMode('split')}>
-            {t('compare.mode.split')}
-          </Button>
-          <Button variant={mode === 'toggle' ? 'secondary' : 'ghost'} size="sm" onClick={() => setMode('toggle')}>
-            {t('compare.mode.toggle')}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={closeCompare} style={{ marginLeft: 'var(--spacing-sm)' }}>
-            ✕
-          </Button>
-        </div>
+        <Button variant="ghost" size="sm" onClick={closeCompare}>
+          ✕
+        </Button>
       </div>
 
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        {mode === 'side-by-side' && (
-          <div style={{ flex: 1, display: 'flex', gap: '1px' }}>
-            <Pane label={t('compare.original')} url={originalUrl} dims={origDims} size={formatSize(originalSize)} format={item.name?.split('.').pop()} />
-            <Pane label={t('compare.processed')} url={processedUrl || originalUrl} dims={outDims} size={newSize ? formatSize(newSize) : '—'} format={outFormat} />
-          </div>
-        )}
-
-        {mode === 'split' && (
-          <CompareSlider
-            originalUrl={originalUrl}
-            processedUrl={processedUrl || originalUrl}
-            originalLabel={t('compare.original')}
-            processedLabel={t('compare.processed')}
-            savedPct={hasResult ? calcReduction(originalSize, newSize) : 0}
-          />
-        )}
-
-        {mode === 'toggle' && (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-lg)' }}>
-            <Button
-              size="lg"
-              onClick={() => setShowOriginal(!showOriginal)}
-            >
-              {showOriginal ? `← ${t('compare.original')}` : `${t('compare.processed')} →`}
-            </Button>
-
-            <div style={{
-              flex: 1,
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              overflow: 'hidden',
-            }}>
-              <img
-                src={showOriginal ? originalUrl : (processedUrl || originalUrl)}
-                alt={showOriginal ? 'Original' : 'Processed'}
-                style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
-                draggable={false}
-              />
-            </div>
-          </div>
-        )}
-      </div>
+      <CompareSlider
+        originalUrl={originalUrl}
+        processedUrl={processedUrl || originalUrl}
+        originalLabel={t('compare.original')}
+        processedLabel={t('compare.processed')}
+        savedPct={hasResult ? calcReduction(originalSize, newSize) : 0}
+      />
 
       <div style={{
         display: 'flex',
@@ -179,48 +134,6 @@ export default function CompareModal() {
             </>
           )}
         </div>
-      </div>
-    </div>
-  );
-}
-
-function Pane({ label, url, dims, size, format }) {
-  return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
-      <div style={{
-        padding: 'var(--spacing-xs) var(--spacing-md)',
-        fontSize: 'var(--font-size-xs)',
-        color: 'var(--text-secondary)',
-        borderBottom: '1px solid var(--border)',
-        textAlign: 'center',
-        fontWeight: 500,
-      }}>
-        {label}
-      </div>
-      <div style={{
-        flex: 1,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'var(--bg-input)',
-        overflow: 'hidden',
-      }}>
-        <img
-          src={url}
-          alt={label}
-          style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
-          draggable={false}
-          onError={(e) => { e.currentTarget.style.opacity = '0.2'; }}
-        />
-      </div>
-      <div style={{
-        padding: 'var(--spacing-xs) var(--spacing-md)',
-        fontSize: 'var(--font-size-xs)',
-        color: 'var(--text-tertiary)',
-        borderTop: '1px solid var(--border)',
-        textAlign: 'center',
-      }}>
-        {dims} • {format?.toUpperCase()} • {size}
       </div>
     </div>
   );

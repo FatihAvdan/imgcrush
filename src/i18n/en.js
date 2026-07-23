@@ -1,6 +1,9 @@
 export default {
   'app.langToggle': 'TR',
 
+  'theme.light': 'Light mode',
+  'theme.dark': 'Dark mode',
+
   'tabs.single': 'Single',
   'tabs.batch': 'Batch',
 
@@ -9,6 +12,7 @@ export default {
   'drop.formats': 'JPG, PNG, WebP, AVIF, TIFF',
   'drop.btn.files': 'Add Images',
   'drop.btn.folder': 'Add Folder',
+  'drop.recent': 'Recent folders',
 
   'single.drop.title': 'Drop an image here',
   'single.drop.subtitle': 'or select a file to compress',
@@ -33,6 +37,12 @@ export default {
   'queue.removeSelected': 'Remove Selected',
   'queue.selected': 'selected',
   'queue.removedSelected': 'Removed selected images',
+  'queue.filterAll': 'All',
+  'queue.filterReady': 'Ready',
+  'queue.filterDone': 'Done',
+  'queue.filterError': 'Error',
+  'queue.sortName': 'Name',
+  'queue.sortSize': 'Size',
 
   'item.remove': 'Remove',
   'item.preview': 'Preview',
@@ -53,6 +63,11 @@ export default {
   'preset.balancedDesc': 'Great quality, sensible size',
   'preset.smallFileDesc': 'Target 100 KB per image',
   'preset.webOptimizedDesc': 'WebP, max 1920px, Q80',
+  'preset.saveCurrent': 'Save current as preset',
+  'preset.save': 'Save',
+  'preset.saved': 'Saved presets',
+  'preset.delete': 'Delete preset',
+  'preset.namePlaceholder': 'Preset name...',
 
   'settings.presets': 'Preset',
   'settings.sizeSection': 'Resize',
@@ -78,10 +93,12 @@ export default {
   'settings.namingSuffix': 'Suffix',
   'settings.namingPrefix': 'Prefix',
 
+  'settings.compressionTip': 'Higher values produce smaller files but take longer to encode.',
+  'settings.losslessTip': 'Zero quality loss, identical pixels. Results in larger files. Only works with WebP, AVIF, and PNG.',
+  'settings.minQualityTip': 'Minimum acceptable quality when optimizing for a target file size.',
+  'settings.recursiveTip': 'Also process images inside subfolders of the selected folder.',
+
   'compare.title': 'Compare',
-  'compare.mode.sideBySide': 'Side by Side',
-  'compare.mode.split': 'Split View',
-  'compare.mode.toggle': 'Toggle',
   'compare.original': 'Original',
   'compare.processed': 'Processed',
   'compare.dimensions': 'Dimensions',

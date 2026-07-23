@@ -1,6 +1,9 @@
 export default {
   'app.langToggle': 'EN',
 
+  'theme.light': 'Aydınlık',
+  'theme.dark': 'Karanlık',
+
   'tabs.single': 'Tekli',
   'tabs.batch': 'Toplu',
 
@@ -9,6 +12,7 @@ export default {
   'drop.formats': 'JPG, PNG, WebP, AVIF, TIFF',
   'drop.btn.files': 'Görsel Ekle',
   'drop.btn.folder': 'Klasör Ekle',
+  'drop.recent': 'Son klasörler',
 
   'single.drop.title': 'Bir görseli buraya bırakın',
   'single.drop.subtitle': 'veya sıkıştırmak için bir dosya seçin',
@@ -33,6 +37,12 @@ export default {
   'queue.removeSelected': 'Seçilenleri Kaldır',
   'queue.selected': 'seçili',
   'queue.removedSelected': 'Seçilen görseller kaldırıldı',
+  'queue.filterAll': 'Tümü',
+  'queue.filterReady': 'Hazır',
+  'queue.filterDone': 'Tamam',
+  'queue.filterError': 'Hata',
+  'queue.sortName': 'İsim',
+  'queue.sortSize': 'Boyut',
 
   'item.remove': 'Kaldır',
   'item.preview': 'Önizle',
@@ -53,6 +63,11 @@ export default {
   'preset.balancedDesc': 'İyi kalite, makul boyut',
   'preset.smallFileDesc': 'Görsel başına 100 KB hedef',
   'preset.webOptimizedDesc': 'WebP, maks 1920px, Q80',
+  'preset.saveCurrent': 'Ayarları hazır ayar olarak kaydet',
+  'preset.save': 'Kaydet',
+  'preset.saved': 'Kayıtlı ayarlar',
+  'preset.delete': 'Hazır ayarı sil',
+  'preset.namePlaceholder': 'Hazır ayar adı...',
 
   'settings.presets': 'Hazır Ayar',
   'settings.sizeSection': 'Boyutlandırma',
@@ -78,10 +93,12 @@ export default {
   'settings.namingSuffix': 'Sonek',
   'settings.namingPrefix': 'Önek',
 
+  'settings.compressionTip': 'Yüksek değerler daha küçük dosya üretir ama kodlama süresi uzar.',
+  'settings.losslessTip': 'Sıfır kalite kaybı, piksel birebir aynı. Daha büyük dosya boyutu. Sadece WebP, AVIF ve PNG çalışır.',
+  'settings.minQualityTip': 'Hedef dosya boyutuna ulaşmaya çalışırken izin verilen en düşük kalite.',
+  'settings.recursiveTip': 'Seçilen klasörün alt klasörlerindeki görselleri de işle.',
+
   'compare.title': 'Karşılaştır',
-  'compare.mode.sideBySide': 'Yan Yana',
-  'compare.mode.split': 'Bölünmüş',
-  'compare.mode.toggle': 'Değiştir',
   'compare.original': 'Orijinal',
   'compare.processed': 'İşlenmiş',
   'compare.dimensions': 'Boyutlar',

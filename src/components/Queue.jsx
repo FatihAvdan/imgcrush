@@ -1,10 +1,11 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useMemo } from 'react';
 import { useI18n } from '../i18n';
 import useStore from '../store';
 import QueueItem from './QueueItem';
 import DropZone from './DropZone';
 import SettingsPanel from './SettingsPanel';
 import Button from './ui/Button';
+import Select from './ui/Select';
 
 export default function Queue() {
   const { t } = useI18n();
@@ -23,6 +24,10 @@ export default function Queue() {
   const selectAll = useStore((s) => s.selectAll);
   const deselectAll = useStore((s) => s.deselectAll);
   const removeSelected = useStore((s) => s.removeSelected);
+  const itemFilter = useStore((s) => s.itemFilter);
+  const itemSort = useStore((s) => s.itemSort);
+  const setItemFilter = useStore((s) => s.setItemFilter);
+  const setItemSort = useStore((s) => s.setItemSort);
 
   const handleAddFiles = async () => {
     try {
@@ -126,6 +131,31 @@ export default function Queue() {
   const totalOriginal = items.reduce((sum, i) => sum + (i.size || 0), 0);
   const readyCount = items.filter((i) => i.status === 'ready').length;
 
+  const filterOptions = [
+    { value: 'all', label: t('queue.filterAll') },
+    { value: 'ready', label: t('queue.filterReady') },
+    { value: 'done', label: t('queue.filterDone') },
+    { value: 'error', label: t('queue.filterError') },
+  ];
+
+  const sortOptions = [
+    { value: 'name', label: t('queue.sortName') },
+    { value: 'size', label: t('queue.sortSize') },
+  ];
+
+  const displayItems = useMemo(() => {
+    let result = [...items];
+
+    if (itemFilter === 'ready') result = result.filter((i) => i.status === 'ready');
+    else if (itemFilter === 'done') result = result.filter((i) => i.status === 'done' || i.status === 'skipped');
+    else if (itemFilter === 'error') result = result.filter((i) => i.status === 'error');
+
+    if (itemSort === 'size') result.sort((a, b) => b.size - a.size);
+    else result.sort((a, b) => a.name.localeCompare(b.name));
+
+    return result;
+  }, [items, itemFilter, itemSort]);
+
   if (items.length === 0) {
     return (
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
@@ -161,6 +191,8 @@ export default function Queue() {
           <span style={{ color: 'var(--text-tertiary)', fontSize: 'var(--font-size-sm)' }}>
             ({formatSize(totalOriginal)})
           </span>
+          <Select value={itemFilter} options={filterOptions} onChange={setItemFilter} />
+          <Select value={itemSort} options={sortOptions} onChange={setItemSort} />
           <div style={{ flex: 1 }} />
           <Button variant="secondary" size="sm" onClick={handleAddFiles}>{t('drop.btn.files')}</Button>
           <Button variant="secondary" size="sm" onClick={handleAddFolder}>{t('drop.btn.folder')}</Button>
@@ -201,7 +233,7 @@ export default function Queue() {
           gap: 'var(--spacing-md)',
           alignContent: 'start',
         }}>
-          {items.map((item) => (
+          {displayItems.map((item) => (
             <QueueItem key={item.id} item={item} />
           ))}
         </div>

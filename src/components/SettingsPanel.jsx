@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useI18n } from '../i18n';
 import useStore from '../store';
 import Toggle from './ui/Toggle';
@@ -80,12 +81,57 @@ function Section({ title, children }) {
   );
 }
 
+function Tooltip({ text }) {
+  return (
+    <span className="tooltip-wrap" style={{ position: 'relative', display: 'inline-flex', cursor: 'help', marginLeft: '4px' }}>
+      <span style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: '14px',
+        height: '14px',
+        borderRadius: '50%',
+        background: 'var(--border)',
+        color: 'var(--text-tertiary)',
+        fontSize: '9px',
+        fontWeight: 700,
+        lineHeight: 1,
+      }}>?</span>
+      <span style={{
+        display: 'none',
+        position: 'absolute',
+        bottom: 'calc(100% + 6px)',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        background: 'var(--bg-tooltip)',
+        color: 'var(--text-primary)',
+        padding: '6px 10px',
+        borderRadius: 'var(--radius-sm)',
+        fontSize: 'var(--font-size-xs)',
+        whiteSpace: 'nowrap',
+        zIndex: 100,
+        boxShadow: 'var(--shadow-md)',
+        pointerEvents: 'none',
+        fontWeight: 400,
+      }}
+        className="tooltip-text"
+      >{text}</span>
+    </span>
+  );
+}
+
 export default function SettingsPanel() {
   const { t } = useI18n();
   const settings = useStore((s) => s.settings);
   const setSetting = useStore((s) => s.setSetting);
   const setPreset = useStore((s) => s.setPreset);
   const view = useStore((s) => s.view);
+  const savedPresets = useStore((s) => s.savedPresets);
+  const savePreset = useStore((s) => s.savePreset);
+  const loadPreset = useStore((s) => s.loadPreset);
+  const deletePreset = useStore((s) => s.deletePreset);
+  const [saveName, setSaveName] = useState('');
+  const [showSave, setShowSave] = useState(false);
 
   const showResizeDims = settings.resizeMode === 'fit';
   const showPercent = settings.resizeMode === 'percent';
@@ -103,6 +149,21 @@ export default function SettingsPanel() {
     outline: 'none',
   };
 
+  const presetButtonStyle = (active) => ({
+    display: 'flex',
+    alignItems: 'center',
+    gap: 'var(--spacing-sm)',
+    padding: '8px 10px',
+    borderRadius: 'var(--radius-sm)',
+    border: active ? '1px solid var(--accent)' : '1px solid transparent',
+    background: active ? 'var(--accent-muted)' : 'transparent',
+    color: 'var(--text-primary)',
+    cursor: 'pointer',
+    textAlign: 'left',
+    transition: 'all var(--transition-fast)',
+    width: '100%',
+  });
+
   return (
     <div style={{ padding: 'var(--spacing-xl)' }}>
       <Section title={t('settings.presets')}>
@@ -113,19 +174,7 @@ export default function SettingsPanel() {
               <button
                 key={preset.id}
                 onClick={() => applyPreset(preset.id, setPreset)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 'var(--spacing-sm)',
-                  padding: '8px 10px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: active ? '1px solid var(--accent)' : '1px solid transparent',
-                  background: active ? 'var(--accent-muted)' : 'transparent',
-                  color: 'var(--text-primary)',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  transition: 'all var(--transition-fast)',
-                }}
+                style={presetButtonStyle(active)}
               >
                 <span style={{ fontSize: '16px', width: '22px', textAlign: 'center' }}>{preset.icon}</span>
                 <div>
@@ -141,7 +190,111 @@ export default function SettingsPanel() {
               </button>
             );
           })}
+
+          {savedPresets.length > 0 && (
+            <div style={{
+              fontSize: 'var(--font-size-xs)',
+              color: 'var(--text-tertiary)',
+              fontWeight: 600,
+              padding: '10px 10px 4px',
+              letterSpacing: '0.03em',
+            }}>
+              {t('preset.saved')}
+            </div>
+          )}
+
+          {savedPresets.map((preset) => {
+            const active = settings.presetId === preset.name;
+            return (
+              <div key={preset.name} style={{ position: 'relative', display: 'flex' }}>
+                <button
+                  onClick={() => loadPreset(preset.name)}
+                  style={{ ...presetButtonStyle(active), flex: 1, paddingRight: '36px' }}
+                >
+                  <span style={{ fontSize: '16px', width: '22px', textAlign: 'center' }}>💾</span>
+                  <div style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div style={{ fontSize: 'var(--font-size-base)', fontWeight: 500 }}>
+                      {preset.name}
+                    </div>
+                  </div>
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); deletePreset(preset.name); }}
+                  style={{
+                    position: 'absolute',
+                    right: '8px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--text-tertiary)',
+                    cursor: 'pointer',
+                    fontSize: '12px',
+                    padding: '2px 6px',
+                    borderRadius: '4px',
+                  }}
+                  title={t('preset.delete')}
+                  onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-error)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-tertiary)'; }}
+                >✕</button>
+              </div>
+            );
+          })}
         </div>
+
+        {showSave ? (
+          <div style={{ display: 'flex', gap: 'var(--spacing-xs)', marginTop: 'var(--spacing-sm)' }}>
+            <input
+              type="text"
+              value={saveName}
+              onChange={(e) => setSaveName(e.target.value)}
+              placeholder={t('preset.namePlaceholder')}
+              style={{ ...inputStyle, flex: 1, height: '30px', fontSize: 'var(--font-size-sm)' }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && saveName.trim()) {
+                  savePreset(saveName.trim());
+                  setSaveName('');
+                  setShowSave(false);
+                }
+                if (e.key === 'Escape') { setShowSave(false); setSaveName(''); }
+              }}
+            />
+            <button
+              onClick={() => { if (saveName.trim()) { savePreset(saveName.trim()); setSaveName(''); setShowSave(false); } }}
+              disabled={!saveName.trim()}
+              style={{
+                padding: '4px 12px',
+                height: '30px',
+                borderRadius: 'var(--radius-sm)',
+                border: 'none',
+                background: 'var(--accent)',
+                color: '#fff',
+                cursor: saveName.trim() ? 'pointer' : 'not-allowed',
+                opacity: saveName.trim() ? 1 : 0.4,
+                fontSize: 'var(--font-size-sm)',
+                fontWeight: 500,
+              }}
+            >{t('preset.save')}</button>
+          </div>
+        ) : (
+          <button
+            onClick={() => setShowSave(true)}
+            style={{
+              width: '100%',
+              padding: '6px 10px',
+              marginTop: 'var(--spacing-sm)',
+              border: '1px dashed var(--border)',
+              borderRadius: 'var(--radius-sm)',
+              background: 'transparent',
+              color: 'var(--text-tertiary)',
+              cursor: 'pointer',
+              fontSize: 'var(--font-size-sm)',
+              transition: 'all var(--transition-fast)',
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.color = 'var(--text-accent)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text-tertiary)'; }}
+          >+ {t('preset.saveCurrent')}</button>
+        )}
       </Section>
 
       <Section title={t('settings.sizeSection')}>
@@ -255,7 +408,7 @@ export default function SettingsPanel() {
                 display: 'flex',
                 justifyContent: 'space-between',
               }}>
-                <span>{t('settings.minQuality')}</span>
+                <span>{t('settings.minQuality')} <Tooltip text={t('settings.minQualityTip')} /></span>
                 <span>{settings.minQuality}</span>
               </div>
               <input
@@ -295,6 +448,7 @@ export default function SettingsPanel() {
             <div>
               <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--text-secondary)', marginBottom: 'var(--spacing-xs)' }}>
                 {t('settings.compression')}: {settings.compressionLevel || 'auto'}
+                <Tooltip text={t('settings.compressionTip')} />
               </div>
               <input
                 type="range"
@@ -314,6 +468,7 @@ export default function SettingsPanel() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--text-secondary)' }}>
               {t('settings.lossless')}
+              <Tooltip text={t('settings.losslessTip')} />
             </span>
             <Toggle
               checked={settings.lossless}
@@ -371,6 +526,7 @@ export default function SettingsPanel() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 'var(--spacing-md)', borderTop: '1px solid var(--border)' }}>
           <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--text-secondary)' }}>
             {t('settings.recursive')}
+            <Tooltip text={t('settings.recursiveTip')} />
           </span>
           <Toggle
             checked={settings.recursive}
