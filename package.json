@@ -1,13 +1,17 @@
 {
   "name": "imgcrush",
   "version": "1.0.0",
-  "description": "Squoosh-quality image compressor CLI — Bulk resize & compress images to a target file size using Sharp (mozjpeg, libvips)",
-  "main": "compress.js",
+  "description": "Squoosh-quality image compressor — CLI + Desktop App. Bulk resize & compress images to a target file size using Sharp.",
+  "main": "electron/main.js",
   "bin": {
     "imgcrush": "./compress.js"
   },
   "scripts": {
-    "start": "node compress.js"
+    "start": "node compress.js",
+    "cli": "node compress.js",
+    "dev": "node scripts/dev.mjs",
+    "build": "vite build",
+    "app": "NODE_ENV=production electron ."
   },
   "keywords": [
     "image",
@@ -19,6 +23,8 @@
     "mozjpeg",
     "bulk",
     "cli",
+    "desktop",
+    "electron",
     "jpg",
     "png",
     "webp",
@@ -27,9 +33,20 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "sharp": "^0.33.0"
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "sharp": "^0.33.0",
+    "zustand": "^5.0.9"
   },
   "engines": {
     "node": ">=16.0.0"
+  },
+  "allowScripts": {
+    "sharp@0.33.5": true
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.1.2",
+    "electron": "^43.2.0",
+    "vite": "^7.2.7"
   }
 }
