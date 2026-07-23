@@ -76,6 +76,7 @@ export default function CompareModal() {
         background: 'var(--bg)',
         borderBottom: '1px solid var(--border)',
         flexShrink: 0,
+        WebkitAppRegion: 'no-drag',
       }}>
         <div style={{ fontSize: 'var(--font-size-md)', fontWeight: 600 }}>
           {t('compare.title')}: {item.name}

@@ -30,7 +30,6 @@ export default function SingleView() {
   const finishSingleProcess = useStore((s) => s.finishSingleProcess);
   const resetSingle = useStore((s) => s.resetSingle);
   const addToast = useStore((s) => s.addToast);
-  const addHistoryEntry = useStore((s) => s.addHistoryEntry);
   const outputDir = useStore((s) => s.outputDir);
   const [dragover, setDragover] = useState(false);
   const counter = useRef(0);
@@ -238,28 +237,10 @@ export default function SingleView() {
         addToast({
           message: `${t('single.toast.done')} (${formatSize(result.originalSize)} → ${formatSize(result.newSize)}, -${savedPct}%)`,
           variant: 'success',
-        });
-
-        addHistoryEntry({
-          id: Date.now().toString(),
-          date: new Date().toISOString(),
-          type: 'single',
-          fileCount: 1,
-          successCount: 1,
-          failCount: 0,
-          originalBytes: result.originalSize,
-          outputBytes: result.newSize,
-          outputDir: outDir || pathDirname(single.item.fullPath),
-          fileName: single.item.name,
-          settingsSummary: {
-            presetId: settings.presetId,
-            format: settings.format,
-            quality: settings.quality,
-            maxSizeKB: settings.maxSizeKB,
-            resizeMode: settings.resizeMode,
-            resizePercent: settings.resizePercent,
-            lossless: settings.lossless,
-          },
+          action: result.outputPath ? {
+            label: `📂 ${t('single.showInFolder')}`,
+            onClick: () => window.api.showInFolder(result.outputPath),
+          } : undefined,
         });
       }
     } catch (err) {
@@ -569,8 +550,4 @@ export default function SingleView() {
       </aside>
     </div>
   );
-}
-
-function pathDirname(fp) {
-  return fp.split('/').slice(0, -1).join('/') || '/';
 }

@@ -21,10 +21,6 @@ contextBridge.exposeInMainWorld('api', {
   showInFolder: (p) => ipcRenderer.invoke('shell:showInFolder', p),
   getLocale: () => ipcRenderer.invoke('app:getLocale'),
 
-  loadHistory: () => ipcRenderer.invoke('history:load'),
-  addHistory: (entry) => ipcRenderer.invoke('history:add', entry),
-  clearHistory: () => ipcRenderer.invoke('history:clear'),
-
   on: (channel, fn) => {
     const key = `${channel}:${listeners.size}`;
     listeners.set(key, { channel, fn });

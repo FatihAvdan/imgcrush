@@ -1,11 +1,8 @@
 export default {
-  'app.title': 'imgcrush',
-  'app.tagline': 'Görüntü Sıkıştırma & Optimizasyon',
   'app.langToggle': 'EN',
 
-  'nav.single': 'Tekli Görsel',
-  'nav.batch': 'Toplu İşlem',
-  'nav.history': 'Geçmiş',
+  'tabs.single': 'Tekli',
+  'tabs.batch': 'Toplu',
 
   'drop.title': 'Görselleri veya klasörleri buraya bırakın',
   'drop.subtitle': 'veya aşağıdaki butonları kullanın',
@@ -28,12 +25,14 @@ export default {
   'single.newImage': 'Yeni Görsel',
   'single.toast.done': 'Görsel sıkıştırıldı',
 
-  'queue.empty': 'Henüz görsel eklenmedi',
-  'queue.emptyHint': 'Başlamak için görsel bırakın, ekleyin veya bir klasör seçin',
-  'queue.addMore': 'Daha Fazla Ekle',
-  'queue.optimize': '{count} Görseli Optimize Et',
   'queue.output': 'Çıktı',
   'queue.selectOutput': 'Çıktı klasörü seçin',
+  'queue.optimize': '{count} Görseli Optimize Et',
+  'queue.selectAll': 'Tümünü Seç',
+  'queue.deselectAll': 'Seçimi Kaldır',
+  'queue.removeSelected': 'Seçilenleri Kaldır',
+  'queue.selected': 'seçili',
+  'queue.removedSelected': 'Seçilen görseller kaldırıldı',
 
   'item.remove': 'Kaldır',
   'item.preview': 'Önizle',
@@ -55,7 +54,6 @@ export default {
   'preset.smallFileDesc': 'Görsel başına 100 KB hedef',
   'preset.webOptimizedDesc': 'WebP, maks 1920px, Q80',
 
-  'settings.title': 'Ayarlar',
   'settings.presets': 'Hazır Ayar',
   'settings.sizeSection': 'Boyutlandırma',
   'settings.formatSection': 'Format & Kalite',
@@ -82,7 +80,7 @@ export default {
 
   'compare.title': 'Karşılaştır',
   'compare.mode.sideBySide': 'Yan Yana',
-  'compare.mode.split': 'Bölünmüş Görünüm',
+  'compare.mode.split': 'Bölünmüş',
   'compare.mode.toggle': 'Değiştir',
   'compare.original': 'Orijinal',
   'compare.processed': 'İşlenmiş',
@@ -100,14 +98,11 @@ export default {
   'progress.cancel': 'İptal',
   'progress.cancelling': 'İptal ediliyor...',
   'progress.complete': 'İşlem tamamlandı',
-  'progress.noOutput': 'Çıktı klasörü seçilmedi',
 
-  'results.title': 'Sonuçlar',
   'results.done': '{count} görsel başarıyla işlendi',
   'results.failed': '{count} hatalı',
   'results.totalFiles': 'Toplam Dosya',
   'results.processed': 'İşlenen',
-  'results.failedCount': 'Hatalı',
   'results.originalSize': 'Orijinal Boyut',
   'results.outputSize': 'Çıktı Boyutu',
   'results.saved': 'Alan Tasarrufu',
@@ -117,21 +112,11 @@ export default {
   'results.back': 'Görselleri Görüntüle',
   'results.processMore': 'Daha Fazla İşle',
 
-  'history.title': 'Dönüşüm Geçmişi',
-  'history.sessions': 'oturum',
-  'history.empty': 'Henüz geçmiş yok',
-  'history.emptyHint': 'Dönüştürülen görseller burada görünür',
-  'history.clear': 'Tümünü Temizle',
-  'history.type.single': 'Tekli Görsel',
-  'history.type.batch': 'Toplu İşlem',
-
   'toast.error': 'Hata',
-  'toast.success': 'Başarılı',
   'toast.scanning': 'Taranıyor...',
   'toast.scanned': '{count} görsel bulundu',
   'toast.noImages': 'Desteklenen görsel bulunamadı',
   'toast.noOutput': 'Lütfen bir çıktı klasörü seçin',
   'toast.procStarted': 'İşlem başlatıldı',
   'toast.cancelled': 'İşlem iptal edildi',
-  'toast.retryStarted': 'Hatalılar tekrar deneniyor...',
 };

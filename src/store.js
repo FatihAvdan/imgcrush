@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 const useStore = create((set, get) => ({
   view: 'batch',
-  screen: 'dashboard',
+  screen: 'queue',
   items: [],
   settings: {
     presetId: 'balanced',
@@ -28,7 +28,7 @@ const useStore = create((set, get) => ({
   progress: { done: 0, total: 0, currentFile: '', originalSum: 0, outputSum: 0 },
   compareItemId: null,
   toasts: [],
-  history: [],
+  selectedIds: [],
 
   single: {
     item: null,
@@ -85,10 +85,10 @@ const useStore = create((set, get) => ({
   removeItem: (id) =>
     set((s) => {
       const items = s.items.filter((i) => i.id !== id);
-      return { items, screen: items.length === 0 ? 'dashboard' : s.screen };
+      return { items, screen: items.length === 0 ? 'queue' : s.screen };
     }),
 
-  clearItems: () => set({ items: [], screen: 'dashboard' }),
+  clearItems: () => set({ items: [], screen: 'queue' }),
 
   setItemThumb: (id, thumb) =>
     set((s) => ({
@@ -186,19 +186,30 @@ const useStore = create((set, get) => ({
       toasts: s.toasts.filter((t) => t.id !== id),
     })),
 
-  setHistory: (history) => set({ history }),
-  addHistoryEntry: (entry) => {
-    set((s) => ({ history: [entry, ...s.history].slice(0, 100) }));
-    if (window.api && window.api.addHistory) {
-      window.api.addHistory(entry);
-    }
-  },
-  clearHistory: () => {
-    set({ history: [] });
-    if (window.api && window.api.clearHistory) {
-      window.api.clearHistory();
-    }
-  },
+  toggleSelect: (id) =>
+    set((s) => {
+      const next = s.selectedIds.includes(id)
+        ? s.selectedIds.filter((i) => i !== id)
+        : [...s.selectedIds, id];
+      return { selectedIds: next };
+    }),
+
+  selectRange: (ids) =>
+    set({ selectedIds: [...new Set(ids)] }),
+
+  selectAll: () =>
+    set((s) => ({
+      selectedIds: s.items.map((i) => i.id),
+    })),
+
+  deselectAll: () => set({ selectedIds: [] }),
+
+  removeSelected: () =>
+    set((s) => ({
+      items: s.items.filter((i) => !s.selectedIds.includes(i.id)),
+      selectedIds: [],
+      screen: s.items.filter((i) => !s.selectedIds.includes(i.id)).length === 0 ? 'queue' : s.screen,
+    })),
 }));
 
 export default useStore;

@@ -2,7 +2,6 @@ const { app, BrowserWindow, ipcMain, dialog, shell, protocol } = require('electr
 const path = require('path');
 const { fork } = require('child_process');
 const mediaProtocol = require('./protocol');
-const historyStore = require('./history');
 
 let mainWindow;
 let worker;
@@ -275,18 +274,6 @@ function registerIpc() {
 
   ipcMain.handle('shell:showInFolder', async (_, p) => {
     return shell.showItemInFolder(p);
-  });
-
-  ipcMain.handle('history:load', () => {
-    return historyStore.loadHistory();
-  });
-
-  ipcMain.handle('history:add', (_, entry) => {
-    return historyStore.addEntry(entry);
-  });
-
-  ipcMain.handle('history:clear', () => {
-    return historyStore.clearHistory();
   });
 
   ipcMain.handle('app:getLocale', () => {

@@ -42,9 +42,30 @@ export default function Toast() {
             animation: 'toastIn 250ms ease',
             pointerEvents: 'auto',
             maxWidth: '400px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--spacing-md)',
           }}
         >
-          {t.message}
+          <span>{t.message}</span>
+          {t.action && (
+            <button
+              onClick={t.action.onClick}
+              style={{
+                background: 'rgba(255,255,255,0.12)',
+                border: 'none',
+                borderRadius: 'var(--radius-sm)',
+                padding: '3px 8px',
+                fontSize: 'var(--font-size-sm)',
+                fontWeight: 500,
+                color: 'var(--text-primary)',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {t.action.label}
+            </button>
+          )}
         </div>
       ))}
     </div>

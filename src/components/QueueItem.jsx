@@ -27,9 +27,9 @@ export default function QueueItem({ item }) {
   const openCompare = useStore((s) => s.openCompare);
   const setItemThumb = useStore((s) => s.setItemThumb);
   const setItemMetadata = useStore((s) => s.setItemMetadata);
-  const settings = useStore((s) => s.settings);
-  const outputDir = useStore((s) => s.outputDir);
-  const addToast = useStore((s) => s.addToast);
+  const selectedIds = useStore((s) => s.selectedIds);
+  const toggleSelect = useStore((s) => s.toggleSelect);
+  const isSelected = selectedIds.includes(item.id);
 
   useEffect(() => {
     if (item.thumb) return;
@@ -57,10 +57,6 @@ export default function QueueItem({ item }) {
   }, [item.id, item.fullPath, item.metadata, item.status, setItemMetadata]);
 
   const handlePreview = async () => {
-    if (!outputDir) {
-      addToast({ message: t('toast.noOutput'), variant: 'error' });
-      return;
-    }
     openCompare(item.id);
   };
 
@@ -104,17 +100,23 @@ export default function QueueItem({ item }) {
   return (
     <div style={{
       background: 'var(--bg-surface)',
-      border: '1px solid var(--border)',
+      border: isSelected ? '1px solid var(--accent)' : '1px solid var(--border)',
       borderRadius: 'var(--radius-lg)',
       overflow: 'hidden',
       transition: 'border-color var(--transition-fast), box-shadow var(--transition-fast)',
+      cursor: 'pointer',
+      position: 'relative',
     }}
+      onClick={(e) => {
+        if (e.target.closest('button')) return;
+        toggleSelect(item.id);
+      }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = 'var(--border-hover)';
+        e.currentTarget.style.borderColor = isSelected ? 'var(--accent-hover)' : 'var(--border-hover)';
         e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = 'var(--border)';
+        e.currentTarget.style.borderColor = isSelected ? 'var(--accent)' : 'var(--border)';
         e.currentTarget.style.boxShadow = 'none';
       }}
     >
@@ -136,6 +138,26 @@ export default function QueueItem({ item }) {
         ) : (
           <div style={{ fontSize: '24px', opacity: 0.15 }}>🖼</div>
         )}
+
+        <div style={{
+          position: 'absolute',
+          top: '6px',
+          left: '6px',
+          width: '20px',
+          height: '20px',
+          borderRadius: 'var(--radius-sm)',
+          background: isSelected ? 'var(--accent)' : 'rgba(0,0,0,0.5)',
+          border: isSelected ? 'none' : '1px solid rgba(255,255,255,0.3)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: '#fff',
+          fontSize: '11px',
+          fontWeight: 600,
+          transition: 'all var(--transition-fast)',
+        }}>
+          {isSelected ? '✓' : ''}
+        </div>
       </div>
 
       <div style={{ padding: 'var(--spacing-sm) var(--spacing-md) var(--spacing-md)' }}>

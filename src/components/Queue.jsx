@@ -2,9 +2,9 @@ import { useCallback, useRef } from 'react';
 import { useI18n } from '../i18n';
 import useStore from '../store';
 import QueueItem from './QueueItem';
+import DropZone from './DropZone';
 import SettingsPanel from './SettingsPanel';
 import Button from './ui/Button';
-import EmptyState from './ui/EmptyState';
 
 export default function Queue() {
   const { t } = useI18n();
@@ -19,7 +19,10 @@ export default function Queue() {
   const finishProcessing = useStore((s) => s.finishProcessing);
   const unsubRef = useRef(null);
   const cancelProcessing = useStore((s) => s.cancelProcessing);
-  const addHistoryEntry = useStore((s) => s.addHistoryEntry);
+  const selectedIds = useStore((s) => s.selectedIds);
+  const selectAll = useStore((s) => s.selectAll);
+  const deselectAll = useStore((s) => s.deselectAll);
+  const removeSelected = useStore((s) => s.removeSelected);
 
   const handleAddFiles = async () => {
     try {
@@ -103,33 +106,14 @@ export default function Queue() {
       finishProcessing(cancelled);
 
       if (!cancelled) {
-        const done = results.filter((r) => r.status === 'compressed' || r.status === 'skipped').length;
-        const fail = results.filter((r) => r.status === 'error').length;
-        const origSum = results.reduce((s, r) => s + (r.originalSize || 0), 0);
-        const outSum = results.reduce((s, r) => s + (r.newSize || 0), 0);
-
-        addHistoryEntry({
-          id: Date.now().toString(),
-          date: new Date().toISOString(),
-          type: 'batch',
-          fileCount: results.length,
-          successCount: done,
-          failCount: fail,
-          originalBytes: origSum,
-          outputBytes: outSum,
-          outputDir: config.outputDir,
-          settingsSummary: {
-            presetId: settings.presetId,
-            format: settings.format,
-            quality: settings.quality,
-            maxSizeKB: settings.maxSizeKB,
-            resizeMode: settings.resizeMode,
-            resizePercent: settings.resizePercent,
-            lossless: settings.lossless,
+        addToast({
+          message: t('progress.complete'),
+          variant: 'success',
+          action: {
+            label: `📂 ${t('results.openOutput')}`,
+            onClick: () => window.api.openPath(outputDir),
           },
         });
-
-        addToast({ message: t('progress.complete'), variant: 'success' });
       } else {
         addToast({ message: t('toast.cancelled'), variant: 'info' });
       }
@@ -137,28 +121,27 @@ export default function Queue() {
       addToast({ message: `${t('toast.error')}: ${err.message}`, variant: 'error' });
       finishProcessing(true);
     }
-  }, [items, settings, outputDir, startProcessing, updateProgress, finishProcessing, addToast, addHistoryEntry, t]);
+  }, [items, settings, outputDir, startProcessing, updateProgress, finishProcessing, addToast, t]);
 
   const totalOriginal = items.reduce((sum, i) => sum + (i.size || 0), 0);
   const readyCount = items.filter((i) => i.status === 'ready').length;
 
   if (items.length === 0) {
     return (
-      <EmptyState
-        icon="📸"
-        title={t('queue.empty')}
-        hint={t('queue.emptyHint')}
-        action={
-          <div style={{ display: 'flex', gap: 'var(--spacing-sm)' }}>
-            <Button variant="secondary" size="md" onClick={handleAddFiles}>
-              {t('drop.btn.files')}
-            </Button>
-            <Button size="md" onClick={handleAddFolder}>
-              {t('drop.btn.folder')}
-            </Button>
-          </div>
-        }
-      />
+      <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <DropZone />
+        </div>
+        <aside style={{
+          width: '300px',
+          borderLeft: '1px solid var(--border)',
+          background: 'var(--bg-surface)',
+          overflow: 'auto',
+          flexShrink: 0,
+        }}>
+          <SettingsPanel />
+        </aside>
+      </div>
     );
   }
 
@@ -182,6 +165,32 @@ export default function Queue() {
           <Button variant="secondary" size="sm" onClick={handleAddFiles}>{t('drop.btn.files')}</Button>
           <Button variant="secondary" size="sm" onClick={handleAddFolder}>{t('drop.btn.folder')}</Button>
         </div>
+
+        {selectedIds.length > 0 && (
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--spacing-sm)',
+            padding: 'var(--spacing-sm) var(--spacing-xl)',
+            borderBottom: '1px solid var(--border)',
+            background: 'var(--accent-muted)',
+          }}>
+            <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 500 }}>
+              {selectedIds.length} {t('queue.selected')}
+            </span>
+            <div style={{ flex: 1 }} />
+            <Button variant="ghost" size="sm" onClick={selectAll}>
+              {t('queue.selectAll')}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={deselectAll}>
+              {t('queue.deselectAll')}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => { removeSelected(); addToast({ message: t('queue.removedSelected'), variant: 'info' }); }}
+              style={{ color: 'var(--text-error)' }}>
+              {t('queue.removeSelected')}
+            </Button>
+          </div>
+        )}
 
         <div style={{
           flex: 1,

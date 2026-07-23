@@ -1,11 +1,8 @@
 export default {
-  'app.title': 'imgcrush',
-  'app.tagline': 'Image Compression & Optimization',
   'app.langToggle': 'TR',
 
-  'nav.single': 'Single Image',
-  'nav.batch': 'Batch Process',
-  'nav.history': 'History',
+  'tabs.single': 'Single',
+  'tabs.batch': 'Batch',
 
   'drop.title': 'Drop images or folders here',
   'drop.subtitle': 'or use the buttons below',
@@ -28,12 +25,14 @@ export default {
   'single.newImage': 'New Image',
   'single.toast.done': 'Image compressed',
 
-  'queue.empty': 'No images added yet',
-  'queue.emptyHint': 'Drop images, add files, or select a folder to get started',
-  'queue.addMore': 'Add More',
-  'queue.optimize': 'Optimize {count} {count, plural, one {Image} other {Images}}',
   'queue.output': 'Output',
   'queue.selectOutput': 'Select output folder',
+  'queue.optimize': 'Optimize {count} {count, plural, one {Image} other {Images}}',
+  'queue.selectAll': 'Select All',
+  'queue.deselectAll': 'Deselect',
+  'queue.removeSelected': 'Remove Selected',
+  'queue.selected': 'selected',
+  'queue.removedSelected': 'Removed selected images',
 
   'item.remove': 'Remove',
   'item.preview': 'Preview',
@@ -55,7 +54,6 @@ export default {
   'preset.smallFileDesc': 'Target 100 KB per image',
   'preset.webOptimizedDesc': 'WebP, max 1920px, Q80',
 
-  'settings.title': 'Settings',
   'settings.presets': 'Preset',
   'settings.sizeSection': 'Resize',
   'settings.formatSection': 'Format & Quality',
@@ -100,14 +98,11 @@ export default {
   'progress.cancel': 'Cancel',
   'progress.cancelling': 'Cancelling...',
   'progress.complete': 'Processing complete',
-  'progress.noOutput': 'No output folder selected',
 
-  'results.title': 'Results',
   'results.done': '{count} images processed successfully',
   'results.failed': '{count} failed',
   'results.totalFiles': 'Total Files',
   'results.processed': 'Processed',
-  'results.failedCount': 'Failed',
   'results.originalSize': 'Original Size',
   'results.outputSize': 'Output Size',
   'results.saved': 'Space Saved',
@@ -117,21 +112,11 @@ export default {
   'results.back': 'View Images',
   'results.processMore': 'Process More',
 
-  'history.title': 'Conversion History',
-  'history.sessions': 'sessions',
-  'history.empty': 'No history yet',
-  'history.emptyHint': 'Converted images will appear here',
-  'history.clear': 'Clear All',
-  'history.type.single': 'Single Image',
-  'history.type.batch': 'Batch Process',
-
   'toast.error': 'Error',
-  'toast.success': 'Success',
   'toast.scanning': 'Scanning...',
   'toast.scanned': '{count} images found',
   'toast.noImages': 'No supported images found',
   'toast.noOutput': 'Please select an output folder',
   'toast.procStarted': 'Processing started',
   'toast.cancelled': 'Processing cancelled',
-  'toast.retryStarted': 'Retrying failed items...',
 };
