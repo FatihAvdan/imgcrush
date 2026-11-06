@@ -16,10 +16,10 @@ async function main() {
   await vite.listen();
   console.log('\n  Vite dev server running on http://localhost:5173\n');
 
-  const electronPath = path.join(root, 'node_modules', '.bin',
-    process.platform === 'win32' ? 'electron.cmd' : 'electron');
-
-  const electron = spawn(electronPath, ['.'], {
+  // Spawn node directly with Electron's CLI entry point — more reliable
+  // than going through the .cmd wrapper on Windows (avoids EINVAL on Node 22+).
+  const electronCli = path.join(root, 'node_modules', 'electron', 'cli.js');
+  const electron = spawn(process.execPath, [electronCli, '.'], {
     cwd: root,
     stdio: 'inherit',
     env: { ...process.env, NODE_ENV: 'development' },
